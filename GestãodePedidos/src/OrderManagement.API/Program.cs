@@ -129,6 +129,15 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+app.MapGet("/health", () => Results.Ok(new { status = "Healthy" }));
+app.MapGet("/health/db", async (AppDbContext dbContext) =>
+{
+    var canConnect = await dbContext.Database.CanConnectAsync();
+    return canConnect 
+        ? Results.Ok(new { status = "Healthy", database = "Connected" }) 
+        : Results.StatusCode(503);
+});
+
 // Apply automatic migrations at startup
 await using (var scope = app.Services.CreateAsyncScope())
 {
