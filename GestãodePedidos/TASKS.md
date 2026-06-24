@@ -81,31 +81,31 @@ Este plano de atividades detalha os passos para construir o sistema de Gestão d
 **Objetivo:** Tornar a aplicação robusta, observável e garantir a qualidade com testes de integração e arquiteturais.
 
 ### 3.1: Resiliência e Confiabilidade
-- [ ] **Polly:**
-    - [ ] Implementar `StockService` com política de Retry (`WaitAndRetryAsync`).
-    - [ ] Implementar `PaymentService` com política de Circuit Breaker.
-    - [ ] Adicionar o header `Idempotency-Key` nas chamadas do `PaymentService`.
-- [ ] **Outbox Pattern:**
-    - [ ] Criar o `OutboxWorker` como um `BackgroundService`.
-    - [ ] Implementar a lógica no worker para ler mensagens pendentes, publicá-las e marcá-las como `sent`.
-- [ ] **CancellationToken:**
-    - [ ] Revisar todos os fluxos assíncronos (Controllers -> Handlers -> Repositories -> Services) para garantir a propagação do `CancellationToken`.
+- [x] **Polly:**
+    - [x] Implementar `StockService` com política de Retry (`WaitAndRetryAsync`).
+    - [x] Implementar `PaymentService` com política de Circuit Breaker.
+    - [x] Adicionar o header `Idempotency-Key` nas chamadas do `PaymentService`.
+- [x] **Outbox Pattern:**
+    - [x] Criar o `OutboxWorker` como um `BackgroundService`.
+    - [x] Implementar a lógica no worker para ler mensagens pendentes, publicá-las e marcá-las como `sent`.
+- [x] **CancellationToken:**
+    - [x] Revisar todos os fluxos assíncronos (Controllers -> Handlers -> Repositories -> Services) para garantir a propagação do `CancellationToken`.
 
 ### 3.2: Observabilidade
-- [ ] Configurar o OpenTelemetry no `Program.cs` para coletar traces, métricas e logs.
-- [ ] Configurar o exportador para o Jaeger.
-- [ ] Adicionar Spans customizados em pontos críticos da aplicação para tracing detalhado.
+- [x] Configurar o OpenTelemetry no `Program.cs` para coletar traces, métricas e logs.
+- [x] Configurar o exportador para o Jaeger.
+- [x] Adicionar Spans customizados em pontos críticos da aplicação para tracing detalhado.
 
 ### 3.3: Otimizações de Performance
-- [ ] Implementar `CursorSerializer` usando `Span<T>` para evitar alocações.
-- [ ] Usar `ArrayPool<T>` no `OutboxWorker` se o processamento em lote justificar.
-- [ ] Usar `yield return` no `AuditController` para fazer streaming dos resultados.
+- [x] Implementar `CursorSerializer` usando `Span<T>` para evitar alocações.
+- [x] Usar `ArrayPool<T>` no `OutboxWorker` se o processamento em lote justificar.
+- [x] Usar `yield return` no `AuditController` para fazer streaming dos resultados.
 
 ### 3.4: Testes Avançados
-- [ ] **Testes de Integração (OrderManagement.IntegrationTests):**
-    - [ ] Configurar `Testcontainers` para subir um banco de dados PostgreSQL isolado.
-    - [ ] Configurar `WireMock.Net` para mockar as APIs externas (`StockService`, `PaymentService`).
-    - [ ] Escrever testes de integração para o fluxo de criação e pagamento de pedido.
-- [ ] **Testes de Arquitetura (OrderManagement.ArchTests):**
-    - [ ] Usar `NetArchTest.Rules` para garantir que as dependências entre camadas estão corretas (ex: Domain não pode depender da Infrastructure).
-    - [ ] Adicionar regras para convenções de nomenclatura (ex: handlers devem terminar com "Handler").
+- [x] **Testes de Integração (OrderManagement.IntegrationTests):**
+    - [x] Configurar `Testcontainers` para subir um banco de dados PostgreSQL isolado.
+    - [x] Configurar `WireMock.Net` para mockar as APIs externas (`StockService`, `PaymentService`).
+    - [x] Escrever testes de integração para o fluxo de criação e pagamento de pedido.
+- [x] **Testes de Arquitetura (OrderManagement.ArchTests):**
+    - [x] Usar `NetArchTest.Rules` para garantir que as dependências entre camadas estão corretas (ex: Domain não pode depender da Infrastructure).
+    - [x] Adicionar regras para convenções de nomenclatura (ex: handlers devem terminar com "Handler").
