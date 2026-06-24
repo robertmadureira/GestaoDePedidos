@@ -14,7 +14,9 @@ public class AuditInterceptor : SaveChangesInterceptor
         if (context == null) return await base.SavingChangesAsync(eventData, result, ct);
 
         var entries = context.ChangeTracker.Entries()
-            .Where(e => e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted)
+            .Where(e => e.Entity is not AuditLog &&
+                        (e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted) &&
+                        e.Metadata.FindProperty("Id") != null)
             .ToList();
 
         foreach (var entry in entries)
@@ -37,10 +39,14 @@ public class AuditInterceptor : SaveChangesInterceptor
 
     private Guid GetEntityId(Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry entry)
     {
-        var idProperty = entry.Property("Id");
-        if (idProperty != null && idProperty.CurrentValue is Guid guid)
+        var idProperty = entry.Metadata.FindProperty("Id");
+        if (idProperty != null)
         {
-            return guid;
+            var value = entry.Property("Id").CurrentValue;
+            if (value is Guid guid)
+            {
+                return guid;
+            }
         }
         return Guid.Empty;
     }

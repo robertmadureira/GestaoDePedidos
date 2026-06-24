@@ -3,9 +3,11 @@ using OrderManagement.Domain.Entities;
 using OrderManagement.Infrastructure.Persistence.Interceptors;
 using System.Reflection;
 
+using OrderManagement.Application.Common.Interfaces;
+
 namespace OrderManagement.Infrastructure.Persistence;
 
-public class AppDbContext : DbContext
+public class AppDbContext : DbContext, IUnitOfWork
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 

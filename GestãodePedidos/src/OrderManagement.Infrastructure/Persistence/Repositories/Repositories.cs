@@ -28,6 +28,11 @@ public class CustomerRepository : ICustomerRepository
     {
         _context.Customers.Update(customer);
     }
+
+    public IQueryable<Customer> GetQueryable()
+    {
+        return _context.Customers;
+    }
 }
 
 public class ProductRepository : IProductRepository
@@ -52,6 +57,11 @@ public class ProductRepository : IProductRepository
     public void Update(Product product)
     {
         _context.Products.Update(product);
+    }
+
+    public IQueryable<Product> GetQueryable()
+    {
+        return _context.Products;
     }
 }
 
@@ -79,6 +89,11 @@ public class OrderRepository : IOrderRepository
     public void Update(Order order)
     {
         _context.Orders.Update(order);
+    }
+
+    public IQueryable<Order> GetQueryable()
+    {
+        return _context.Orders.Include(o => o.Items);
     }
 }
 
