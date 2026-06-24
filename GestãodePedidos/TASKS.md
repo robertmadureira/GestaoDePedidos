@@ -44,35 +44,35 @@ Este plano de atividades detalha os passos para construir o sistema de Gestão d
 **Objetivo:** Implementar os casos de uso do sistema (CQRS) e expô-los através de uma API web.
 
 ### 2.1: Camada de Aplicação (OrderManagement.Application)
-- [ ] Configurar o MediatR no `Program.cs`.
-- [ ] **Commands (Pedidos):**
-    - [ ] `CreateOrderCommand` + `Handler` + `Validator`.
-    - [ ] `PayOrderCommand` + `Handler` (incluindo lógica para criar `OutboxMessage`).
-    - [ ] `CancelOrderCommand` + `Handler`.
-- [ ] **Queries (Pedidos):**
-    - [ ] `GetOrderByIdQuery` + `Handler`.
-    - [ ] `ListOrdersQuery` + `Handler` (implementar paginação por cursor).
-- [ ] **CRUDs (Clientes e Produtos):**
-    - [ ] Implementar Commands e Queries para `Customers` e `Products`.
-- [ ] **Autenticação (Auth):**
-    - [ ] `LoginCommand` + `Handler` (gerar JWT e Refresh Token).
-    - [ ] `RefreshTokenCommand` + `Handler` (com rotação de token).
-- [ ] **Pipeline Behaviors:**
-    - [ ] Criar `LoggingBehavior` para logs de request/response.
-    - [ ] Criar `ValidationBehavior` para executar o FluentValidation.
-    - [ ] Criar `TracingBehavior` para integração com OpenTelemetry.
+- [x] Configurar o MediatR no `Program.cs`.
+- [x] **Commands (Pedidos):**
+    - [x] `CreateOrderCommand` + `Handler` + `Validator`.
+    - [x] `PayOrderCommand` + `Handler` (incluindo lógica para criar `OutboxMessage`).
+    - [x] `CancelOrderCommand` + `Handler`.
+- [x] **Queries (Pedidos):**
+    - [x] `GetOrderByIdQuery` + `Handler`.
+    - [x] `ListOrdersQuery` + `Handler` (implementar paginação por cursor).
+- [x] **CRUDs (Clientes e Produtos):**
+    - [x] Implementar Commands e Queries para `Customers` e `Products`.
+- [x] **Autenticação (Auth):**
+    - [x] `LoginCommand` + `Handler` (gerar JWT e Refresh Token).
+    - [x] `RefreshTokenCommand` + `Handler` (com rotação de token).
+- [x] **Pipeline Behaviors:**
+    - [x] Criar `LoggingBehavior` para logs de request/response.
+    - [x] Criar `ValidationBehavior` para executar o FluentValidation.
+    - [x] Criar `TracingBehavior` para integração com OpenTelemetry.
 
 ### 2.2: Camada de API (OrderManagement.API)
-- [ ] Configurar a autenticação JWT no `Program.cs`.
-- [ ] **Controllers:**
-    - [ ] Criar `OrdersController` com os endpoints definidos no `plan.md`.
-    - [ ] Criar `CustomersController`, `ProductsController`, e `AuthController`.
-    - [ ] Criar `AuditController` para expor os logs de auditoria.
-- [ ] Proteger os endpoints com os atributos `[Authorize]` e `[Authorize(Roles = "...")]`.
-- [ ] **Middlewares:**
-    - [ ] Implementar `ExceptionMiddleware` para tratamento global de erros.
-    - [ ] Implementar `CorrelationIdMiddleware` para rastreabilidade.
-- [ ] Configurar os Health Checks (`/health`, `/health/db`).
+- [x] Configurar a autenticação JWT no `Program.cs`.
+- [x] **Controllers:**
+    - [x] Criar `OrdersController` com os endpoints definidos no `plan.md`.
+    - [x] Criar `CustomersController`, `ProductsController`, e `AuthController`.
+    - [x] Criar `AuditController` para expor os logs de auditoria.
+- [x] Proteger os endpoints com os atributos `[Authorize]` e `[Authorize(Roles = "...")]`.
+- [x] **Middlewares:**
+    - [x] Implementar `ExceptionMiddleware` para tratamento global de erros.
+    - [x] Implementar `CorrelationIdMiddleware` para rastreabilidade.
+- [x] Configurar os Health Checks (`/health`, `/health/db`).
 
 ---
 
