@@ -19,16 +19,16 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("login")]
-    public async Task<ActionResult<TokenResponse>> Login([FromBody] LoginCommand command)
+    public async Task<ActionResult<TokenResponse>> Login([FromBody] LoginCommand command, CancellationToken ct = default)
     {
-        var response = await _mediator.Send(command);
+        var response = await _mediator.Send(command, ct);
         return Ok(response);
     }
 
     [HttpPost("refresh")]
-    public async Task<ActionResult<TokenResponse>> Refresh([FromBody] RefreshTokenCommand command)
+    public async Task<ActionResult<TokenResponse>> Refresh([FromBody] RefreshTokenCommand command, CancellationToken ct = default)
     {
-        var response = await _mediator.Send(command);
+        var response = await _mediator.Send(command, ct);
         return Ok(response);
     }
 }

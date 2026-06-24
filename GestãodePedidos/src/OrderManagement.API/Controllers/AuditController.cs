@@ -22,9 +22,9 @@ public class AuditController : ControllerBase
     }
 
     [HttpGet("{entityId}")]
-    public async Task<ActionResult<IAsyncEnumerable<AuditLogDto>>> GetByEntityId(Guid entityId)
+    public async Task<ActionResult<IAsyncEnumerable<AuditLogDto>>> GetByEntityId(Guid entityId, CancellationToken ct = default)
     {
-        var logs = await _mediator.Send(new GetAuditLogsQuery(entityId));
+        var logs = await _mediator.Send(new GetAuditLogsQuery(entityId), ct);
         return Ok(logs);
     }
 }

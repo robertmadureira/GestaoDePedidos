@@ -13,6 +13,10 @@ using OrderManagement.Infrastructure.Auth;
 using OrderManagement.Infrastructure.ExternalServices;
 using OrderManagement.Infrastructure.Persistence;
 using OrderManagement.Infrastructure.Persistence.Repositories;
+using OrderManagement.Infrastructure.Outbox;
+using OrderManagement.Infrastructure.Telemetry;
+using Polly;
+using Polly.Extensions.Http;
 using System;
 using System.Text;
 
@@ -59,6 +63,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<AppDbContext>());
 
+// Telemetry setup
+builder.Services.AddAppTelemetry("OrderManagement.API", builder.Configuration["Jaeger:OtlpEndpoint"] ?? "http://localhost:4317");
+
 // Repositories registration
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
@@ -68,10 +75,27 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IAuditRepository, AuditRepository>();
 
 // External & Auth services registration
-builder.Services.AddScoped<IStockService, StockService>();
-builder.Services.AddScoped<IPaymentService, PaymentService>();
+builder.Services.AddHttpClient<IStockService, StockService>(client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["ExternalServices:StockApiUrl"] ?? "http://localhost:8089");
+})
+.AddPolicyHandler(HttpPolicyExtensions
+    .HandleTransientHttpError()
+    .WaitAndRetryAsync(3, attempt => TimeSpan.FromSeconds(Math.Pow(2, attempt))));
+
+builder.Services.AddHttpClient<IPaymentService, PaymentService>(client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["ExternalServices:PaymentApiUrl"] ?? "http://localhost:8089");
+})
+.AddPolicyHandler(HttpPolicyExtensions
+    .HandleTransientHttpError()
+    .CircuitBreakerAsync(
+        handledEventsAllowedBeforeBreaking: 5,
+        durationOfBreak: TimeSpan.FromSeconds(30)));
+
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
+builder.Services.AddHostedService<OutboxWorker>();
 
 // MediatR setup with pipeline behaviors
 builder.Services.AddMediatR(cfg =>
@@ -160,3 +184,5 @@ await using (var scope = app.Services.CreateAsyncScope())
 }
 
 app.Run();
+
+public partial class Program { }

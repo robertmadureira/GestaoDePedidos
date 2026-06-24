@@ -26,16 +26,16 @@ public class OrdersController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<Guid>> Create([FromBody] CreateOrderCommand command)
+    public async Task<ActionResult<Guid>> Create([FromBody] CreateOrderCommand command, CancellationToken ct)
     {
-        var id = await _mediator.Send(command);
+        var id = await _mediator.Send(command, ct);
         return CreatedAtAction(nameof(GetById), new { id }, id);
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<OrderDto>> GetById(Guid id)
+    public async Task<ActionResult<OrderDto>> GetById(Guid id, CancellationToken ct)
     {
-        var order = await _mediator.Send(new GetOrderByIdQuery(id));
+        var order = await _mediator.Send(new GetOrderByIdQuery(id), ct);
         return Ok(order);
     }
 
@@ -44,28 +44,29 @@ public class OrdersController : ControllerBase
         [FromQuery] string? cursor,
         [FromQuery] int limit = 20,
         [FromQuery] string? status = null,
-        [FromQuery] Guid? customerId = null)
+        [FromQuery] Guid? customerId = null,
+        CancellationToken ct = default)
     {
-        var result = await _mediator.Send(new ListOrdersQuery(cursor, limit, status, customerId));
+        var result = await _mediator.Send(new ListOrdersQuery(cursor, limit, status, customerId), ct);
         return Ok(result);
     }
 
     [HttpPut("{id}/pay")]
-    public async Task<IActionResult> Pay(Guid id, [FromHeader(Name = "Idempotency-Key")] string idempotencyKey)
+    public async Task<IActionResult> Pay(Guid id, [FromHeader(Name = "Idempotency-Key")] string idempotencyKey, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(idempotencyKey))
         {
             return BadRequest("Idempotency-Key header is required.");
         }
 
-        await _mediator.Send(new PayOrderCommand(id, idempotencyKey));
+        await _mediator.Send(new PayOrderCommand(id, idempotencyKey), ct);
         return NoContent();
     }
 
     [HttpPut("{id}/cancel")]
-    public async Task<IActionResult> Cancel(Guid id, [FromBody] CancelOrderBody body)
+    public async Task<IActionResult> Cancel(Guid id, [FromBody] CancelOrderBody body, CancellationToken ct)
     {
-        await _mediator.Send(new CancelOrderCommand(id, body.Reason));
+        await _mediator.Send(new CancelOrderCommand(id, body.Reason), ct);
         return NoContent();
     }
 }

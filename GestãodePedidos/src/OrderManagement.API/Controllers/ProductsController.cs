@@ -26,36 +26,36 @@ public class ProductsController : ControllerBase
 
     [Authorize(Roles = "admin")]
     [HttpPost]
-    public async Task<ActionResult<Guid>> Create([FromBody] CreateProductCommand command)
+    public async Task<ActionResult<Guid>> Create([FromBody] CreateProductCommand command, CancellationToken ct)
     {
-        var id = await _mediator.Send(command);
+        var id = await _mediator.Send(command, ct);
         return CreatedAtAction(nameof(GetById), new { id }, id);
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<ProductDto>> GetById(Guid id)
+    public async Task<ActionResult<ProductDto>> GetById(Guid id, CancellationToken ct)
     {
-        var product = await _mediator.Send(new GetProductByIdQuery(id));
+        var product = await _mediator.Send(new GetProductByIdQuery(id), ct);
         return Ok(product);
     }
 
     [HttpGet]
-    public async Task<ActionResult<PagedResult<ProductDto>>> List([FromQuery] string? cursor, [FromQuery] int limit = 20)
+    public async Task<ActionResult<PagedResult<ProductDto>>> List([FromQuery] string? cursor, [FromQuery] int limit = 20, CancellationToken ct = default)
     {
-        var result = await _mediator.Send(new ListProductsQuery(cursor, limit));
+        var result = await _mediator.Send(new ListProductsQuery(cursor, limit), ct);
         return Ok(result);
     }
 
     [Authorize(Roles = "admin")]
     [HttpPut("{id}/stock")]
-    public async Task<IActionResult> UpdateStock(Guid id, [FromBody] UpdateStockCommand command)
+    public async Task<IActionResult> UpdateStock(Guid id, [FromBody] UpdateStockCommand command, CancellationToken ct)
     {
         if (id != command.Id)
         {
             return BadRequest("ID in URL does not match ID in body.");
         }
 
-        await _mediator.Send(command);
+        await _mediator.Send(command, ct);
         return NoContent();
     }
 }

@@ -26,35 +26,35 @@ public class CustomersController : ControllerBase
 
     [AllowAnonymous]
     [HttpPost]
-    public async Task<ActionResult<Guid>> Create([FromBody] CreateCustomerCommand command)
+    public async Task<ActionResult<Guid>> Create([FromBody] CreateCustomerCommand command, CancellationToken ct)
     {
-        var id = await _mediator.Send(command);
+        var id = await _mediator.Send(command, ct);
         return CreatedAtAction(nameof(GetById), new { id }, id);
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<CustomerDto>> GetById(Guid id)
+    public async Task<ActionResult<CustomerDto>> GetById(Guid id, CancellationToken ct)
     {
-        var customer = await _mediator.Send(new GetCustomerByIdQuery(id));
+        var customer = await _mediator.Send(new GetCustomerByIdQuery(id), ct);
         return Ok(customer);
     }
 
     [HttpGet]
-    public async Task<ActionResult<PagedResult<CustomerDto>>> List([FromQuery] string? cursor, [FromQuery] int limit = 20)
+    public async Task<ActionResult<PagedResult<CustomerDto>>> List([FromQuery] string? cursor, [FromQuery] int limit = 20, CancellationToken ct = default)
     {
-        var result = await _mediator.Send(new ListCustomersQuery(cursor, limit));
+        var result = await _mediator.Send(new ListCustomersQuery(cursor, limit), ct);
         return Ok(result);
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateCustomerCommand command)
+    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateCustomerCommand command, CancellationToken ct)
     {
         if (id != command.Id)
         {
             return BadRequest("ID in URL does not match ID in body.");
         }
 
-        await _mediator.Send(command);
+        await _mediator.Send(command, ct);
         return NoContent();
     }
 }
